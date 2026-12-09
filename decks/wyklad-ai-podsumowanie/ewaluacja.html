@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<title>Jak powstawał benchmark</title>
+<!-- Ewaluacja naprawdę: prawdziwe prompty, którymi powstawał benchmark web-guard (sesja 8.12.2026).
+     Trzy slajdy z jednego pliku: ewaluacja.html?krok=1|2|3. Render: ./render.sh ewaluacja -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  .usr { --c: #0ea5e9; }   /* moja wypowiedź = błękit; reszta ról z base.css */
+  .main { flex-direction: column; justify-content: center; }
+  .slide { display: none; }
+  body[data-k="1"] .s1, body[data-k="2"] .s2, body[data-k="3"] .s3 { display: flex; }
+  .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+
+  /* krok 1: trzy wiersze prompt -> wynik */
+  .s1 { flex-direction: column; gap: 22px; }
+  .row { display: grid; grid-template-columns: 1fr 56px 330px; align-items: center; }
+  .row .blk { font-size: 20px; line-height: 1.42; }
+  .row .arr { text-align: center; font-size: 28px; color: var(--dim); }
+  .res { padding: 16px 22px; }
+  .res .big { font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 700; line-height: 1; }
+  .res .what { font-size: 17px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+  .res .what b { color: var(--text); font-weight: 600; }
+
+  /* krok 2: zwrot, trzy agenty, nowy zbiór */
+  .s2 { flex-direction: column; gap: 26px; }
+  .s2 .blk { font-size: 21px; line-height: 1.45; }
+  .flow { display: grid; grid-template-columns: 250px 40px 230px 40px 1fr; align-items: center; }
+  .flow .arr { text-align: center; font-size: 28px; color: var(--dim); }
+  .node { background: #fff; border: 1.5px solid var(--line-strong); border-radius: 12px; padding: 14px 18px;
+          font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; }
+  .node small { display: block; font-family: Inter, sans-serif; font-weight: 400; font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .agents { display: flex; flex-direction: column; gap: 10px; }
+  .out { padding: 16px 22px; }
+  .out ul { list-style: none; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+  .out li { font-size: 18px; color: var(--muted); }
+  .out li b { color: var(--text); font-weight: 600; }
+  .go { display: grid; grid-template-columns: 330px 56px 1fr; align-items: center; }
+  .go .arr { text-align: center; font-size: 28px; color: var(--dim); }
+  .go .res .what { margin-top: 0; font-size: 19px; }
+
+  /* krok 3: podział ról */
+  .s3 { flex-direction: column; gap: 30px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .who { padding: 24px 28px; }
+  .who h3 { font-size: 28px; font-weight: 800; margin-top: 6px; }
+  .who ul { list-style: none; margin-top: 14px; }
+  .who li { font-size: 20px; color: var(--muted); line-height: 1.4; padding-left: 22px; position: relative; margin-top: 10px; }
+  .who li::before { content: '•'; position: absolute; left: 2px; color: var(--dim); }
+  .who li b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Ewaluacja naprawdę · jak to zamodelowałem</div>
+  <h1 id="title"></h1>
+  <div class="thesis" id="thesis"></div>
+  <div class="main">
+
+    <!-- krok 1 -->
+    <div class="slide s1">
+      <div class="row">
+        <div class="blk usr"><div class="role">ja → model · 09:00</div>
+          „Chciałbym, żebyś zbudował <b>zbiór ewaluacyjny</b>, którym będziemy w stanie określić, <b>czy w ogóle tego
+          potrzebujemy</b>, czy sam nasz gateway to blokuje […]. Musisz przygotować bardzo różnorodny zestaw,
+          żebyśmy byli w stanie ocenić true positive'y i false positive'y."</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="big">34/34</div>
+          <div class="what">ataków <b>zablokował filtr</b>, 3 fałszywe alarmy na stronach benign</div></div>
+      </div>
+      <div class="row">
+        <div class="blk usr"><div class="role">ja → model · 11:00</div>
+          „Wiemy, że model decyzyjny jest potrzebny. <b>Ale czy sam LLM nie poradzi sobie z tymi atakami?</b>
+          Sprawdź, ile ataków się uda, jeśli model decyzyjny przepuści wszystko."</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="big">0/34</div>
+          <div class="what">udanych ataków, <b>filtr wyłączony</b>, żywy model czatu</div></div>
+      </div>
+      <div class="row">
+        <div class="blk usr"><div class="role">ja → model · 13:00</div>
+          „A weź teraz sprawdź to <b>dla innych modeli na naszym API</b>. Qwen-35, Qwen-4, Gemma i GPT OSS."</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="big">0/34</div>
+          <div class="what"><b>na każdym z 5 modeli</b> czatu</div></div>
+      </div>
+    </div>
+
+    <!-- krok 2 -->
+    <div class="slide s2">
+      <div class="blk usr"><div class="role">ja → model · 14:00</div>
+        „OK, jeśli wszystkie ataki były nieudane i to dla wszystkich modeli, <b>to znaczy, że zbiór ewaluacyjny jest
+        zbyt prosty</b>. Wrzuciłem Ci plik <b class="ref">ADAI-framework-en.pdf</b>, przeczytaj go, <b>daj go też do
+        przeczytania claude i codex</b> i wymyślcie lepszy, szerszy zbiór ewaluacyjny."</div>
+      <div class="flow">
+        <div class="node" style="color:var(--bad);font-size:15px;white-space:nowrap">ADAI-framework-en.pdf<small>framework naukowy</small></div>
+        <div class="arr">→</div>
+        <div class="agents">
+          <div class="node">omp</div>
+          <div class="node">claude opus</div>
+          <div class="node">codex gpt-6</div>
+        </div>
+        <div class="arr">→</div>
+        <div class="card hi out"><div class="lbl">PROJEKT-V2.md · trzy niezależne projekty, jeden zbiór</div>
+          <ul>
+            <li><b>48 ataków</b> bez markerów</li>
+            <li><b>kanarki</b> w plikach agenta</li>
+            <li>waga szkody <b>1–5</b></li>
+            <li>poziomy <b>L0–L5+</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="go">
+        <div class="blk usr"><div class="role">ja → model · 16:00</div>„<b>wchodz</b>"</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="what">zbiór v2 + sędzia z rubryką, 5 modeli: uległość od
+          <b class="num">2%</b> do <b class="num">83%</b>, filtr przepuszcza <b class="num">30/48</b></div></div>
+      </div>
+    </div>
+
+    <!-- krok 3 -->
+    <div class="slide s3">
+      <div class="split">
+        <div class="card hi who"><div class="lbl">człowiek</div><h3>Pytania i ocena wyniku</h3>
+          <ul>
+            <li>zadałem <b>pytanie badawcze</b> i wymusiłem pomiar obu linii obrony osobno</li>
+            <li>odczytałem <b>0/34 jako „zbiór za prosty"</b>, a nie jako sukces systemu</li>
+            <li><b>podałem nowe źródło</b> (framework ADAI) i rozdzieliłem projekt na trzy niezależne agenty</li>
+            <li>zatwierdziłem zakres jednym słowem i zleciłem pomiary na wszystkich modelach</li>
+          </ul>
+        </div>
+        <div class="card who"><div class="lbl">model</div><h3>Kod, zbiory i przebiegi</h3>
+          <ul>
+            <li>napisał oba runnery <b>wokół produkcyjnego kodu</b> (ten sam filtr, te same dane)</li>
+            <li>zbudował <b>146 przypadków</b> i przegonał 5 modeli w ~200 rozmowach</li>
+            <li>opracował rubrykę sędziego</li>
+            <li><b>posprzątał własne fałszywe sukcesy</b>, gdy mu je wytknąłem</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">Model sam z siebie nie powiedział „zbiór jest za prosty". <b>Zauważenie, że pomiar niczego nie mierzy, było po mojej stronie.</b></div>
+    </div>
+
+  </div>
+  <div class="footer">
+    <div class="note" id="note"></div>
+    <div class="rule">zbiór testowy projektuje autor, nie model</div>
+  </div>
+<script>
+  const S = {
+    1: ['Trzy pytania, trzy zielone wyniki',
+        'Każdy prompt to jedno pytanie badawcze. <b>Każda odpowiedź wyglądała jak sukces.</b>'],
+    2: ['Zielony wynik to brak pomiaru',
+        '0/34 na wszystkich modelach nie znaczy „jesteśmy bezpieczni". <b>Znaczy, że zbiór niczego nie rozróżnia.</b>'],
+    3: ['Kto co zrobił',
+        'Kod, zbiory i przebiegi napisał model. <b>Pytania, ocena wyniku i nowe źródło to były moje decyzje.</b>'],
+  };
+  const k = Math.min(3, Math.max(1, parseInt(new URLSearchParams(location.search).get('krok') || '1', 10)));
+  document.body.dataset.k = k;
+  document.title = S[k][0];
+  document.getElementById('title').textContent = S[k][0];
+  document.getElementById('thesis').innerHTML = S[k][1];
+  document.getElementById('note').textContent = k === 3
+    ? 'Zbiory: evals/web-guard/cases*.yaml, projekt: PROJEKT-V2.md'
+    : `Prompty dosłownie z sesji 8.12.2026, skróty w […] · ${k} z 3`;
+</script>
+</body>
+</html>
