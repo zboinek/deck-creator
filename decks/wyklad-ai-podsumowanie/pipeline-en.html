@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>From Enter to the website</title>
+<!-- Semester 3 teaser, English version: a change in this repo from terminal to website (.github/workflows/deploy.yml). Render: ./render.sh --en pipeline -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  .main { flex-direction: column; justify-content: center; gap: 26px; }
+  .lane { display: grid; gap: 26px; align-items: stretch; }
+  .l1 { grid-template-columns: repeat(3, 1fr) 1.9fr; }
+  .c { position: relative; padding: 18px 18px 16px; display: flex; flex-direction: column; }
+  .c.arrow::after { content: '→'; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); font-size: 24px; color: var(--dim); }
+  .who { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  h3 { font-size: 24px; font-weight: 800; margin-top: 6px; }
+  p { font-size: 16px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  code { display: block; margin-top: auto; padding-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .ci { padding: 18px 20px; }
+  .ci .who { color: var(--cg); }
+  .jobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .job { background: #fff; border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; }
+  .job b { display: block; font-size: 17px; }
+  .job span { display: block; font-size: 14px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .job.gate { border-color: color-mix(in oklab, #dc2626 35%, white); }
+  .job .g { display: inline-block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #dc2626; letter-spacing: .08em; text-transform: uppercase; }
+  .bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; }
+  .res { padding: 18px 20px; }
+  .res .big { font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; margin-top: 4px; }
+  .res p { margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Teaser · how software is built today</div>
+  <h1>From Enter to the website with this lecture</h1>
+  <div class="thesis">This deck lives in a git repository. <b>A change to a text file reaches the server on its own</b>, but only if it passes the checks.</div>
+  <div class="main">
+    <div class="lane l1">
+      <div class="card c arrow"><div class="who">me + agent</div><h3>Terminal</h3><p>The coding agent changes a file, I read the diff</p><code>$ claude<br/>$ git diff</code></div>
+      <div class="card c arrow"><div class="who">me</div><h3>Commit</h3><p>A point in history with a description, one you can return to</p><code>$ git commit -m "…"</code></div>
+      <div class="card c arrow"><div class="who">me</div><h3>Push</h3><p>I send the history to the repository server</p><code>$ git push</code></div>
+      <div class="card ci hi"><div class="who">then automation · GitHub Actions</div>
+        <div class="jobs">
+          <div class="job gate"><b>Audit</b><span>known holes in libraries</span><i class="g">gate</i></div>
+          <div class="job"><b>Build</b><span>Docker image with the app</span></div>
+          <div class="job gate"><b>Scan</b><span>Trivy: vulnerabilities in the image</span><i class="g">gate</i></div>
+          <div class="job"><b>Deploy</b><span>the server pulls the image and decks</span></div>
+        </div>
+        <p style="margin-top:12px">A gate says no? <b style="color:var(--text)">The old version keeps running on the server.</b></p>
+      </div>
+    </div>
+    <div class="bottom">
+      <div class="card res"><div class="lbl">last 5 deployments</div><div class="big gt">4–6 min</div><p>from push to website, without a single manual step</p></div>
+      <div class="card res"><div class="lbl">what the human does</div><div class="big">goal + review</div><p>says what should work, reads the diff, decides on the push</p></div>
+      <div class="card res"><div class="lbl">what automation does</div><div class="big">the rest</div><p>checks, builds, deploys and refuses when something is off</p></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="note">File: .github/workflows/deploy.yml in this deck's repository. Times from the run history, November 2026.</div>
+    <div class="rule">a pipeline is evaluation for code</div>
+  </div>
+</body>
+</html>

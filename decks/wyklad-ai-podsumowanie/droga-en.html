@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>The journey of one question</title>
+<!-- Semester synthesis, English version: one question through the whole system, 10 steps. Render: ./render.sh --en droga -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  .main { flex-direction: column; justify-content: center; gap: 22px; margin-top: 22px; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 30px; }
+  .c { position: relative; padding: 16px 16px 14px; min-height: 236px; display: flex; flex-direction: column; }
+  .c.arrow::after { content: '→'; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); font-size: 24px; color: var(--dim); }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .n { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--dim); }
+  .w { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--line-strong); color: var(--muted); }
+  h3 { font-size: 22px; font-weight: 800; margin-top: 8px; }
+  p { font-size: 15.5px; color: var(--muted); margin-top: 6px; line-height: 1.38; }
+  .num { margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; line-height: 1.45;
+         background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; color: var(--text); word-break: break-word; }
+  .model { background: color-mix(in oklab, #a855f7 7%, white); border-color: color-mix(in oklab, #a855f7 35%, white); }
+  .model .w { color: #7c3aed; border-color: color-mix(in oklab, #a855f7 40%, white); }
+  .turn { display: flex; align-items: center; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--dim); }
+  .turn::before, .turn::after { content: ''; flex: 1; height: 1.5px; background: var(--line-strong); }
+  .legend { display: flex; gap: 26px; align-items: center; font-size: 17px; color: var(--muted); }
+  .legend i { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -3px; margin-right: 8px; border: 1px solid var(--line-strong); background: var(--soft); }
+  .legend i.m { background: color-mix(in oklab, #a855f7 12%, white); border-color: color-mix(in oklab, #a855f7 40%, white); }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Stop 5 · the whole</div>
+  <h1>The journey of one question</h1>
+  <div class="thesis">"What can I make with zucchini?" <b>Ten steps, five lectures.</b> Text exists only at the input and the output.</div>
+  <div class="main">
+    <div class="row">
+      <div class="card c arrow"><div class="top"><span class="n">1</span><span class="w">L8</span></div><h3>Question</h3><p>The user types text into the app</p><div class="num">"What can I make with zucchini?"</div></div>
+      <div class="card c arrow"><div class="top"><span class="n">2</span><span class="w">L10</span></div><h3>Embedding</h3><p>The question becomes a point on the map of meanings</p><div class="num">[0.12, −0.83, …] 1024 numbers</div></div>
+      <div class="card c arrow"><div class="top"><span class="n">3</span><span class="w">L10</span></div><h3>Search</h3><p>The nearest recipe chunks in the vector database</p><div class="num">cos = 0.83 → 3 chunks</div></div>
+      <div class="card c arrow"><div class="top"><span class="n">4</span><span class="w">L10 · L11</span></div><h3>Prompt</h3><p>System, context, question. The whole history, because the API does not remember</p><div class="num">messages = [system, user]</div></div>
+      <div class="card c"><div class="top"><span class="n">5</span><span class="w">L11</span></div><h3>Template</h3><p>The server glues the list into one string</p><div class="num">&lt;|start|&gt;user…&lt;|end|&gt;</div></div>
+    </div>
+    <div class="turn">↓ into the model, then back to our code ↓</div>
+    <div class="row">
+      <div class="card c arrow model"><div class="top"><span class="n">6</span><span class="w">L9</span></div><h3>Tokens</h3><p>The string cut into numbered pieces</p><div class="num">[0, 31901, 398, …]</div></div>
+      <div class="card c arrow model"><div class="top"><span class="n">7</span><span class="w">L9</span></div><h3>Vectors and attention</h3><p>Every token is a vector; tokens refine each other's meaning</p><div class="num">N × d matrix, multiplications</div></div>
+      <div class="card c arrow model"><div class="top"><span class="n">8</span><span class="w">L9 · L10</span></div><h3>Next token</h3><p>Probability distribution, temperature, sampling. And again</p><div class="num">"Fritters" 41%, "Soup" 18%…</div></div>
+      <div class="card c arrow"><div class="top"><span class="n">9</span><span class="w">L12</span></div><h3>Schema</h3><p>The mask allows only tokens that fit the JSON</p><div class="num">{"dish": "fritters", …}</div></div>
+      <div class="card c hi"><div class="top"><span class="n">10</span><span class="w">L12</span></div><h3>Evaluation</h3><p>The same journey for 60 questions with a known answer</p><div class="num">accuracy 0.87</div></div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="legend"><span><i></i>our code: app, embedder, database</span><span><i class="m"></i>inside the language model</span><span style="color:var(--dim)">illustrative numbers</span></div>
+    <div class="rule">numbers in, numbers out</div>
+  </div>
+</body>
+</html>

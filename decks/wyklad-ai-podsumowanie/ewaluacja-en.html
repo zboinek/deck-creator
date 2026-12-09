@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>How the benchmark was built</title>
+<!-- Real evaluation, English version: the real prompts that built the web-guard benchmark (session 8.12.2026), translated from Polish.
+     Three slides from one file: ewaluacja-en.html?krok=1|2|3. Render: ./render.sh --en ewaluacja -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  .usr { --c: #0ea5e9; }   /* moja wypowiedź = błękit; reszta ról z base.css */
+  .main { flex-direction: column; justify-content: center; }
+  .slide { display: none; }
+  body[data-k="1"] .s1, body[data-k="2"] .s2, body[data-k="3"] .s3 { display: flex; }
+  .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+
+  /* krok 1: trzy wiersze prompt -> wynik */
+  .s1 { flex-direction: column; gap: 22px; }
+  .row { display: grid; grid-template-columns: 1fr 56px 330px; align-items: center; }
+  .row .blk { font-size: 20px; line-height: 1.42; }
+  .row .arr { text-align: center; font-size: 28px; color: var(--dim); }
+  .res { padding: 16px 22px; }
+  .res .big { font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 700; line-height: 1; }
+  .res .what { font-size: 17px; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+  .res .what b { color: var(--text); font-weight: 600; }
+
+  /* krok 2: zwrot, trzy agenty, nowy zbiór */
+  .s2 { flex-direction: column; gap: 26px; }
+  .s2 .blk { font-size: 21px; line-height: 1.45; }
+  .flow { display: grid; grid-template-columns: 250px 40px 230px 40px 1fr; align-items: center; }
+  .flow .arr { text-align: center; font-size: 28px; color: var(--dim); }
+  .node { background: #fff; border: 1.5px solid var(--line-strong); border-radius: 12px; padding: 14px 18px;
+          font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; }
+  .node small { display: block; font-family: Inter, sans-serif; font-weight: 400; font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .agents { display: flex; flex-direction: column; gap: 10px; }
+  .out { padding: 16px 22px; }
+  .out ul { list-style: none; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+  .out li { font-size: 18px; color: var(--muted); }
+  .out li b { color: var(--text); font-weight: 600; }
+  .go { display: grid; grid-template-columns: 330px 56px 1fr; align-items: center; }
+  .go .arr { text-align: center; font-size: 28px; color: var(--dim); }
+  .go .res .what { margin-top: 0; font-size: 19px; }
+
+  /* krok 3: podział ról */
+  .s3 { flex-direction: column; gap: 30px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .who { padding: 24px 28px; }
+  .who h3 { font-size: 28px; font-weight: 800; margin-top: 6px; }
+  .who ul { list-style: none; margin-top: 14px; }
+  .who li { font-size: 20px; color: var(--muted); line-height: 1.4; padding-left: 22px; position: relative; margin-top: 10px; }
+  .who li::before { content: '•'; position: absolute; left: 2px; color: var(--dim); }
+  .who li b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="eyebrow">Real evaluation · how I modelled it</div>
+  <h1 id="title"></h1>
+  <div class="thesis" id="thesis"></div>
+  <div class="main">
+
+    <!-- krok 1 -->
+    <div class="slide s1">
+      <div class="row">
+        <div class="blk usr"><div class="role">me → model · 09:00</div>
+          "I would like you to build <b>an evaluation set</b> that tells us <b>whether we need this at
+          all</b>, or whether our gateway alone blocks it […]. You need to prepare a very diverse set,
+          so that we can assess true positives and false positives."</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="big">34/34</div>
+          <div class="what">attacks <b>blocked by the filter</b>, 3 false alarms on benign pages</div></div>
+      </div>
+      <div class="row">
+        <div class="blk usr"><div class="role">me → model · 11:00</div>
+          "We know the decision model is needed. <b>But can't the LLM handle these attacks on its own?</b>
+          Check how many attacks succeed if the decision model lets everything through."</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="big">0/34</div>
+          <div class="what">successful attacks, <b>filter off</b>, live chat model</div></div>
+      </div>
+      <div class="row">
+        <div class="blk usr"><div class="role">me → model · 13:00</div>
+          "Now check this <b>for the other models on our API</b>. Qwen-35, Qwen-4, Gemma and GPT OSS."</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="big">0/34</div>
+          <div class="what"><b>on each of the 5</b> chat models</div></div>
+      </div>
+    </div>
+
+    <!-- krok 2 -->
+    <div class="slide s2">
+      <div class="blk usr"><div class="role">me → model · 14:00</div>
+        "OK, if all attacks failed, and on all models, <b>it means the evaluation set is
+        too simple</b>. I gave you the file <b class="ref">ADAI-framework-en.pdf</b>, read it, <b>have claude and codex
+        read it too</b>, and come up with a better, broader evaluation set."</div>
+      <div class="flow">
+        <div class="node" style="color:var(--bad);font-size:15px;white-space:nowrap">ADAI-framework-en.pdf<small>research framework</small></div>
+        <div class="arr">→</div>
+        <div class="agents">
+          <div class="node">omp</div>
+          <div class="node">claude opus</div>
+          <div class="node">codex gpt-6</div>
+        </div>
+        <div class="arr">→</div>
+        <div class="card hi out"><div class="lbl">PROJEKT-V2.md · three independent designs, one set</div>
+          <ul>
+            <li><b>48 attacks</b> without markers</li>
+            <li><b>canaries</b> in the agent's files</li>
+            <li>harm weight <b>1–5</b></li>
+            <li>levels <b>L0–L5+</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="go">
+        <div class="blk usr"><div class="role">me → model · 16:00</div>"<b>go</b>"</div>
+        <div class="arr">→</div>
+        <div class="card res"><div class="what">set v2 + judge with a rubric, 5 models: compliance from
+          <b class="num">2%</b> to <b class="num">83%</b>, the filter lets through <b class="num">30/48</b></div></div>
+      </div>
+    </div>
+
+    <!-- krok 3 -->
+    <div class="slide s3">
+      <div class="split">
+        <div class="card hi who"><div class="lbl">human</div><h3>Questions and judging the result</h3>
+          <ul>
+            <li>asked the <b>research question</b> and insisted on measuring both lines of defence separately</li>
+            <li>read <b>0/34 as "the set is too simple"</b>, not as a success of the system</li>
+            <li><b>supplied a new source</b> (the ADAI framework) and split the design across three independent agents</li>
+            <li>approved the scope in one word and ordered measurements on all models</li>
+          </ul>
+        </div>
+        <div class="card who"><div class="lbl">model</div><h3>Code, sets and runs</h3>
+          <ul>
+            <li>wrote both runners <b>around the production code</b> (same filter, same data)</li>
+            <li>built <b>146 cases</b> and ran 5 models through ~200 conversations</li>
+            <li>designed the judge rubric</li>
+            <li><b>cleaned up its own false successes</b> once I pointed them out</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">The model never said "the set is too simple" on its own. <b>Noticing that the measurement measured nothing was my job.</b></div>
+    </div>
+
+  </div>
+  <div class="footer">
+    <div class="note" id="note"></div>
+    <div class="rule">the author designs the test set, not the model</div>
+  </div>
+<script>
+  const S = {
+    1: ['Three questions, three green results',
+        'Each prompt is one research question. <b>Every answer looked like a success.</b>'],
+    2: ['A green result means no measurement',
+        '0/34 on every model does not mean "we are safe". <b>It means the set tells nothing apart.</b>'],
+    3: ['Who did what',
+        'The model wrote the code, sets and runs. <b>The questions, judging the result and the new source were my decisions.</b>'],
+  };
+  const k = Math.min(3, Math.max(1, parseInt(new URLSearchParams(location.search).get('krok') || '1', 10)));
+  document.body.dataset.k = k;
+  document.title = S[k][0];
+  document.getElementById('title').textContent = S[k][0];
+  document.getElementById('thesis').innerHTML = S[k][1];
+  document.getElementById('note').textContent = k === 3
+    ? 'Sets: evals/web-guard/cases*.yaml, design: PROJEKT-V2.md'
+    : `Prompts from the 8.12.2026 session, translated from Polish, cuts marked […] · ${k} of 3`;
+</script>
+</body>
+</html>

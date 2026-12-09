@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lecture map</title>
+<!-- AI1 summary map, English version. One map, six states: postep-en.html?krok=N (0 = map, 1-5 = current part). Render: ./render.sh --en -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  .main { flex-direction: column; justify-content: center; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: 34px; }
+  .step { padding: 26px 18px 22px; text-align: center; position: relative; min-height: 250px; }
+  .step .n { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--dim); }
+  .step h3 { font-size: 30px; font-weight: 800; margin-top: 4px; }
+  .step .q { font-size: 18px; color: var(--text); font-weight: 600; margin-top: 10px; line-height: 1.3; }
+  .step p { font-size: 16px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+  .step.arrow::after { content: '→'; position: absolute; right: -28px; top: 50%; transform: translateY(-50%); font-size: 26px; color: var(--dim); }
+  .file { margin-top: 16px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .file span { display: inline-block; padding: 6px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+  .bottom { margin-top: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+
+  .step.done .n { color: var(--muted); font-weight: 700; }
+  .step.done .n::before { content: '✓ '; }
+  .step.now .tag { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); white-space: nowrap;
+                   font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+                   color: var(--text); background: var(--grad-bar); padding: 5px 14px; border-radius: 999px; }
+  .step.now h3 { width: fit-content; margin: 4px auto 0; background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .step.todo { background: #fff; border: 1.5px dashed var(--line-strong); }
+  .step.todo h3, .step.todo .q { color: var(--dim); }
+  .step.todo p { color: #a1a1aa; }
+  .file.todo span { color: #a1a1aa; background: #fff; border-style: dashed; }
+  .progress { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: var(--dim); }
+  .progress i { width: 34px; height: 8px; border-radius: 4px; background: var(--line); }
+  .progress i.done { background: var(--muted); }
+  .progress i.now { background: var(--grad-bar); }
+  .progress span { margin-left: 10px; }
+</style>
+</head>
+<body>
+  <div class="eyebrow" id="eyebrow">Where we are</div>
+  <h1 id="title"></h1>
+  <div class="thesis" id="thesis"></div>
+  <div class="main">
+    <div class="grid">
+      <div class="card step arrow" data-k="1"><div class="n">1 · L8–L9</div><h3>Numbers</h3><div class="q">What does the model do with text?</div><p>tokens, vectors, attention, next token, training</p></div>
+      <div class="card step arrow" data-k="2"><div class="n">2 · L10</div><h3>Knowledge</h3><div class="q">How do we give it our data?</div><p>embedding, similarity, vector database, RAG</p></div>
+      <div class="card step arrow" data-k="3"><div class="n">3 · L11</div><h3>Conversation</h3><div class="q">How do we talk to it in code?</div><p>chat template, stateless API, temperature, cost</p></div>
+      <div class="card step arrow" data-k="4"><div class="n">4 · L12</div><h3>Measurement</h3><div class="q">How do we know it works?</div><p>schema, mask, confidence, test set</p></div>
+      <div class="card step" data-k="5"><div class="n">5 · today</div><h3>The whole</h3><div class="q">One question through the whole system</div><p>from Enter to the answer, step by step</p></div>
+
+      <div class="file" data-f="1"><span>[31901, 398, …]</span></div>
+      <div class="file" data-f="2"><span>cos = 0.83</span></div>
+      <div class="file" data-f="3"><span>messages = […]</span></div>
+      <div class="file" data-f="4"><span>test.jsonl</span></div>
+      <div class="file" data-f="5"><span>"What can I make with zucchini?"</span></div>
+    </div>
+    <div class="bottom">
+      <div class="callout">The running example, as all semester: <b>the cooking assistant</b> and one question, <b>"What can I make with zucchini?"</b></div>
+      <div class="callout" id="side">At the end, a teaser: <b>terminal, git and pipeline</b>, or how things like this are built today.</div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="progress" id="progress"></div>
+    <div class="rule">text only at the edges, numbers in the middle</div>
+  </div>
+<script>
+  const S = {
+    0: ['The semester in five stops', 'Nothing new. <b>The same building blocks, laid out in order</b>, so you can see <b>why it works this way and not another</b>.'],
+    1: ['Stop 1 of 5: numbers', 'A computer does not know words. <b>How does text become numbers, and how do numbers become the next word?</b>'],
+    2: ['Stop 2 of 5: knowledge', 'The model knows the internet, not our recipes. <b>How do we give them to it without training?</b>'],
+    3: ['Stop 3 of 5: conversation', 'We know what to put in the prompt. <b>How do we send it and what does it cost?</b>'],
+    4: ['Stop 4 of 5: measurement', 'The assistant answers. <b>How do we know it answers well, and how does code read the answer?</b>'],
+    5: ['Stop 5 of 5: the whole', 'We know all the blocks. <b>Let us send one question through them.</b>'],
+  };
+  const k = Math.min(5, Math.max(0, parseInt(new URLSearchParams(location.search).get('krok') || '0', 10)));
+  document.title = S[k][0];
+  document.getElementById('title').textContent = S[k][0];
+  document.getElementById('thesis').innerHTML = S[k][1];
+  if (k === 0) {
+    document.getElementById('eyebrow').textContent = 'Lecture map';
+    document.getElementById('progress').innerHTML = '<span style="margin:0">We come back to this map at the start of each part.</span>';
+  } else {
+    document.querySelectorAll('[data-k]').forEach(el => {
+      const n = +el.dataset.k;
+      if (n < k) el.classList.add('done');
+      else if (n === k) { el.classList.add('now', 'hi'); el.insertAdjacentHTML('afterbegin', '<div class="tag">we are here</div>'); }
+      else el.classList.add('todo');
+    });
+    document.querySelectorAll('[data-f]').forEach(el => { if (+el.dataset.f > k) el.classList.add('todo'); });
+    const bars = [1,2,3,4,5].map(n => `<i class="${n < k ? 'done' : n === k ? 'now' : ''}"></i>`).join('');
+    document.getElementById('progress').innerHTML = bars + `<span>covered: ${k - 1} of 5</span>`;
+  }
+</script>
+</body>
+</html>
